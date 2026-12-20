@@ -1,0 +1,80 @@
+name: Deploy Production
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: angryvpn-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to beto
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: self-hosted
+    env:
+      DEPLOY_DIR: /home/dev/angryvpn
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Verify production env file
+        run: |
+          if [ ! -f "$DEPLOY_DIR/.env" ]; then
+            echo "Missing $DEPLOY_DIR/.env on production host."
+            exit 1
+          fi
+
+      - name: Sync repository to deploy directory
+        run: |
+          mkdir -p "$DEPLOY_DIR"
+          rsync -a --delete \
+            --exclude ".git" \
+            --exclude ".env" \
+            --exclude ".github" \
+            ./ "$DEPLOY_DIR/"
+
+      - name: Build and restart Docker Compose stack
+        working-directory: /home/dev/angryvpn
+        run: |
+          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+
+      - name: Wait for API and Web health checks
+        run: |
+          set -e
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8090/health | grep -q '"status":"ok"'; then
+              echo "API healthy"
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "API failed health check"
+              docker compose -f "$DEPLOY_DIR/docker-compose.prod.yml" logs --tail=50 api
+              exit 1
+            fi
+            sleep 2
+          done
+
+          for i in $(seq 1 20); do
+            if curl -sfI http://127.0.0.1:3020/ >/dev/null; then
+              echo "Web healthy"
+              break
+            fi
+            if [ "$i" -eq 20 ]; then
+              echo "Web failed health check"
+              docker compose -f "$DEPLOY_DIR/docker-compose.prod.yml" logs --tail=50 web
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Prune unused Docker artifacts
+        run: |
+          docker image prune -f
+          docker builder prune -f --keep-storage=500MB
