@@ -1,0 +1,4 @@
+SELECT 'CREATE DATABASE marzban'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'marzban')\gexec
+GRANT ALL PRIVILEGES ON DATABASE marzban TO angryvpn;
+GRANT ALL PRIVILEGES ON DATABASE angryvpn TO angryvpn;
