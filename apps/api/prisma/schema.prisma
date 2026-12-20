@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  RESELLER
+  ADMIN
+}
+
+model CustomerAccount {
+  id             String            @id @default(uuid()) @db.VarChar(36)
+  handle         String            @unique @db.VarChar(128)
+  displayName    String            @map("display_name") @db.VarChar(80)
+  passwordHash   String            @map("password_hash") @db.VarChar(255)
+  role           Role              @default(USER)
+  referredByCode String?           @map("referred_by_code") @db.VarChar(32)
+  isReseller     Boolean           @default(false) @map("is_reseller")
+  resellerCode   String?           @unique @map("reseller_code") @db.VarChar(32)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  subscriptions  VpnSubscription[]
+  orders         Order[]
+  refreshTokens  RefreshToken[]
+
+  @@map("customer_accounts")
+}
+
+model RefreshToken {
+  id                  String          @id @default(uuid()) @db.VarChar(36)
+  customerId          String          @map("customer_id") @db.VarChar(36)
+  tokenHash           String          @unique @map("token_hash") @db.VarChar(128)
+  expiresAt           DateTime        @map("expires_at") @db.Timestamptz(6)
+  revokedAt           DateTime?       @map("revoked_at") @db.Timestamptz(6)
+  replacedByTokenHash String?         @map("replaced_by_token_hash") @db.VarChar(128)
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  customer            CustomerAccount @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("refresh_tokens")
+}
+
+model VpnSubscription {
+  id              String          @id @default(uuid()) @db.VarChar(36)
+  customerId      String          @map("customer_id") @db.VarChar(36)
+  marzbanUsername String          @unique @map("marzban_username") @db.VarChar(48)
+  subToken        String          @unique @map("sub_token") @db.VarChar(64)
+  planCode        String          @map("plan_code") @db.VarChar(24)
+  maxDevices      Int             @default(1) @map("max_devices")
+  monthlyQuotaGb  Int             @default(1) @map("monthly_quota_gb")
+  totalQuotaBytes BigInt          @default(1073741824) @map("total_quota_bytes")
+  usedBytes       BigInt          @default(0) @map("used_bytes")
+  status          String          @default("trial") @db.VarChar(24)
+  marzbanSubUrl   String?         @map("marzban_sub_url") @db.Text
+  rawLinks        Json            @default("[]") @map("raw_links") @db.Json
+  expiresAt       DateTime        @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customer        CustomerAccount @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orders          Order[]
+
+  @@index([customerId])
+  @@index([status])
+  @@map("vpn_subscriptions")
+}
+
+model Order {
+  id                    String           @id @default(uuid()) @db.VarChar(36)
+  orderCode             String           @unique @map("order_code") @db.VarChar(20)
+  customerId            String           @map("customer_id") @db.VarChar(36)
+  subscriptionId        String?          @map("subscription_id") @db.VarChar(36)
+  tier                  String           @db.VarChar(24)
+  durationMonths        Int              @map("duration_months")
+  deviceCount           Int              @map("device_count")
+  amountIdr             Int              @map("amount_idr")
+  paymentMethod         String           @default("qris_umkm") @map("payment_method") @db.VarChar(24)
+  paymentReference      String?          @map("payment_reference") @db.VarChar(120)
+  resellerCode          String?          @map("reseller_code") @db.VarChar(32)
+  resellerCommissionIdr Int              @default(0) @map("reseller_commission_idr")
+  status                String           @default("pending_payment") @db.VarChar(32)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  verifiedAt            DateTime?        @map("verified_at") @db.Timestamptz(6)
+  customer              CustomerAccount  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  subscription          VpnSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([status])
+  @@map("orders")
+}
+
+model VpnNodeStatus {
+  id                  String   @id @default(uuid()) @db.VarChar(36)
+  code                String   @unique @db.VarChar(32)
+  name                String   @db.VarChar(80)
+  city                String   @db.VarChar(48)
+  country             String   @db.VarChar(48)
+  role                String   @db.VarChar(16)
+  protocols           Json     @default("[]") @db.Json
+  routeNote           String   @map("route_note") @db.VarChar(200)
+  health              String   @default("healthy") @db.VarChar(24)
+  baselineRttMs       Int      @map("baseline_rtt_ms")
+  probeLatencyMs      Int?     @map("probe_latency_ms")
+  isActive            Boolean  @default(true) @map("is_active")
+  isCommercialAllowed Boolean  @default(true) @map("is_commercial_allowed")
+  host                String?  @db.VarChar(160)
+  probePort           Int?     @map("probe_port")
+  cpuCores            Int?     @map("cpu_cores")
+  cpuLoadPct          Float?   @map("cpu_load_pct")
+  ramTotalMb          Int?     @map("ram_total_mb")
+  ramUsedMb           Int?     @map("ram_used_mb")
+  diskTotalGb         Int?     @map("disk_total_gb")
+  diskUsedGb          Int?     @map("disk_used_gb")
+  rxBytes             BigInt   @default(0) @map("rx_bytes")
+  txBytes             BigInt   @default(0) @map("tx_bytes")
+  uptimeLabel         String?  @map("uptime_label") @db.VarChar(120)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("vpn_node_statuses")
+}
+
+model NodeMetricSnapshot {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  nodeCode          String   @map("node_code") @db.VarChar(32)
+  latencyMs         Int      @map("latency_ms")
+  cpuPct            Float    @default(0) @map("cpu_pct")
+  ramPct            Float    @default(0) @map("ram_pct")
+  diskPct           Float    @default(0) @map("disk_pct")
+  activeUsers       Int      @default(0) @map("active_users")
+  totalTrafficBytes BigInt   @default(0) @map("total_traffic_bytes")
+  health            String   @db.VarChar(24)
+  recordedAt        DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  @@index([nodeCode, recordedAt])
+  @@map("node_metric_snapshots")
+}
+
+model PlatformConfig {
+  id                    String    @id @db.VarChar(24)
+  trialQuotaGb          Int       @default(1) @map("trial_quota_gb")
+  trialDurationDays     Int       @default(7) @map("trial_duration_days")
+  resellerCommissionPct Int       @default(15) @map("reseller_commission_pct")
+  autoExpireEnabled     Boolean   @default(true) @map("auto_expire_enabled")
+  autoProbeEnabled      Boolean   @default(true) @map("auto_probe_enabled")
+  probeIntervalSec      Int       @default(300) @map("probe_interval_sec")
+  maintenanceMode       Boolean   @default(false) @map("maintenance_mode")
+  announcementText      String    @default("") @map("announcement_text") @db.VarChar(240)
+  lastAutomationRunAt   DateTime? @map("last_automation_run_at") @db.Timestamptz(6)
+  lastAutomationSummary String?   @map("last_automation_summary") @db.VarChar(240)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_configs")
+}
+
+model AdminAuditLog {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  actor     String   @db.VarChar(120)
+  action    String   @db.VarChar(48)
+  target    String   @db.VarChar(80)
+  detail    String   @db.VarChar(240)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
