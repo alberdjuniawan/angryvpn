@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: angryvpn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-angryvpn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-angryvpn_local_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-angryvpn}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-angryvpn} -d $${POSTGRES_DB:-angryvpn}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: angryvpn-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  marzban:
+    image: gozargah/marzban:latest
+    container_name: angryvpn-marzban
+    restart: unless-stopped
+    command:
+      - bash
+      - -c
+      - |
+        alembic upgrade head
+        printf "\n\n" | MARZBAN_ADMIN_PASSWORD="$${BOOT_ADMIN_PASSWORD}" python3 /code/marzban-cli.py admin create --username "$${BOOT_ADMIN_USERNAME}" --sudo >/dev/null 2>&1 || true
+        exec uvicorn main:app --host 0.0.0.0 --port 8000
+    environment:
+      BOOT_ADMIN_USERNAME: ${MARZBAN_ADMIN_USERNAME:-angryadmin}
+      BOOT_ADMIN_PASSWORD: ${MARZBAN_ADMIN_PASSWORD:-angryadmin_local_dev_pw}
+      XRAY_JSON: /var/lib/marzban/xray_config.json
+      SQLALCHEMY_DATABASE_URL: sqlite:////var/lib/marzban/db.sqlite3
+      XRAY_SUBSCRIPTION_URL_PREFIX: ${MARZBAN_SUB_BASE_URL:-http://localhost:8000}
+      DOCS: "True"
+    volumes:
+      - marzban_data:/var/lib/marzban
+      - ./infra/marzban/xray_config.json:/var/lib/marzban/xray_config.json:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:10443:443"
+      - "127.0.0.1:10086:10086"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/openapi.json\")'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: angryvpn-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      marzban:
+        condition: service_started
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgresql://${POSTGRES_USER:-angryvpn}:${POSTGRES_PASSWORD:-angryvpn_local_dev_pw}@postgres:5432/${POSTGRES_DB:-angryvpn}
+      REDIS_URL: redis://redis:6379
+      MARZBAN_API_URL: http://marzban:8000
+      MARZBAN_ADMIN_USERNAME: ${MARZBAN_ADMIN_USERNAME:-angryadmin}
+      MARZBAN_ADMIN_PASSWORD: ${MARZBAN_ADMIN_PASSWORD:-angryadmin_local_dev_pw}
+      MARZBAN_SUB_BASE_URL: ${MARZBAN_SUB_BASE_URL:-http://localhost:8000}
+      JWT_SECRET: ${JWT_SECRET:-${ANGRYVPN_JWT_SECRET:-local-dev-change-this-32-byte-secret-key-9f3a}}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-local-dev-change-this-32-byte-refresh-secret-7c1b}
+      ANGRYVPN_ADMIN_API_KEY: ${ANGRYVPN_ADMIN_API_KEY:-angryvpn-local-admin-key-dev-only}
+      ANGRYVPN_PUBLIC_WEB_URL: ${ANGRYVPN_PUBLIC_WEB_URL:-http://localhost:3000}
+      RUTE_PINTAR_POLICY_PATH: /app/config/rute_pintar_policy.json
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    volumes:
+      - ./infra/marzban/templates/rute_pintar_policy.json:/app/config/rute_pintar_policy.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    container_name: angryvpn-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  postgres_data:
+  marzban_data:
