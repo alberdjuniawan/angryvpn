@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --sky-canvas: #f8fafc;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --guardian-blue: #0037f5;
+  --guardian-blue-dark: #0029b8;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--sky-canvas);
+    color: var(--ink-primary);
+    scroll-padding-top: 4.1rem;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--sky-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--guardian-blue);
+    outline-offset: 2px;
+  }
+}
+
+.fluid-h1 {
+  font-size: clamp(2.45rem, 1.45rem + 3vw, 4.15rem);
+  line-height: 1.07;
+  letter-spacing: -0.028em;
+}
+
+.fluid-h2 {
+  font-size: clamp(1.85rem, 1.2rem + 1.9vw, 2.85rem);
+  line-height: 1.14;
+  letter-spacing: -0.023em;
+}
+
+.section-container {
+  width: 100%;
+  max-width: clamp(1060px, 90vw, 1320px);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .desktop-page-section {
+    min-height: calc(100dvh - 4.1rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.tabular-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-l2r {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 220ms var(--ease-silk),
+    border-color 220ms var(--ease-silk),
+    background-color 220ms var(--ease-silk);
+}
+
+.btn-l2r::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate3d(-102%, 0, 0);
+  will-change: transform;
+  transition: transform 320ms var(--ease-silk);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-l2r:hover::before {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Primary solid Guardian Blue CTA (#ffffff on #0037f5 = 7.33:1 AAA) */
+.btn-l2r-crimson {
+  border: 1px solid #0037f5;
+  background: #0037f5;
+  color: #ffffff;
+}
+
+.btn-l2r-crimson::before {
+  background: #0029b8;
+}
+
+/* Crisp white surface secondary button */
+.btn-l2r-sky,
+.btn-l2r-subtle {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.btn-l2r-sky {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.btn-l2r-sky::before {
+  background: #1e293b;
+}
+
+.btn-l2r-subtle::before {
+  background: #eef2ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-l2r-subtle:hover {
+    border-color: #0037f5;
+  }
+}
+
+/* Crisp flat architectural panel (#ffffff over light sky canvas) */
+.cloud-panel {
+  border-radius: 0.875rem;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.wave-char {
+  display: inline-block;
+  position: relative;
+  transform-origin: center bottom;
+  transition:
+    transform 200ms var(--ease-silk),
+    color 180ms var(--ease-silk);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wave-phrase[data-lift="lg"] .wave-char:hover {
+    z-index: 2;
+    transform: translate3d(0, -7px, 0) scale(1.16);
+    color: var(--wave-accent, #0037f5);
+  }
+
+  .wave-phrase[data-lift="lg"] .wave-char:has(+ .wave-char:hover) {
+    z-index: 1;
+    transform: translate3d(-1.5px, -3px, 0) scale(1.06);
+  }
+
+  .wave-phrase[data-lift="lg"] .wave-char:hover + .wave-char {
+    z-index: 1;
+    transform: translate3d(1.5px, -3px, 0) scale(1.06);
+  }
+
+  .wave-phrase[data-lift="sm"] .wave-char:hover {
+    z-index: 2;
+    transform: translate3d(0, -4px, 0) scale(1.1);
+    color: var(--wave-accent, #0037f5);
+  }
+
+  .wave-phrase[data-lift="sm"] .wave-char:has(+ .wave-char:hover) {
+    z-index: 1;
+    transform: translate3d(-1px, -2px, 0) scale(1.04);
+  }
+
+  .wave-phrase[data-lift="sm"] .wave-char:hover + .wave-char {
+    z-index: 1;
+    transform: translate3d(1px, -2px, 0) scale(1.04);
+  }
+}
+
+/* Blue Wi-Fi Guardian Emblem Animations (unclipped inside -80,-95..964,932 viewBox) */
+@keyframes guardian-wave {
+  0%, 100% {
+    opacity: 0.56;
+    transform: translateY(0px) scale(0.985);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.015);
+  }
+}
+
+@keyframes guardian-surge-wave {
+  0% {
+    opacity: 0.55;
+    transform: translateY(0px) scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.045);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes guardian-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes guardian-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.18);
+  }
+}
+
+.guardian-float {
+  transform-origin: 402px 420px;
+  animation: guardian-float 4.2s ease-in-out infinite;
+}
+
+.guardian-dot {
+  transform-origin: 402px 340px;
+  animation: guardian-wave 2.4s ease-in-out infinite 0s;
+}
+
+.guardian-arc-1 {
+  transform-origin: 402px 340px;
+  animation: guardian-wave 2.4s ease-in-out infinite 0.18s;
+}
+
+.guardian-arc-2 {
+  transform-origin: 402px 340px;
+  animation: guardian-wave 2.4s ease-in-out infinite 0.36s;
+}
+
+.guardian-arc-3 {
+  transform-origin: 402px 340px;
+  animation: guardian-wave 2.4s ease-in-out infinite 0.54s;
+}
+
+.guardian-surge {
+  animation-name: guardian-surge-wave;
+  animation-duration: 0.58s;
+}
+
+.guardian-blink {
+  transform-origin: 402px 432px;
+  animation: guardian-blink 4.6s ease-in-out infinite;
+}
+
+.guardian-brow-clamp {
+  transform-origin: 402px 360px;
+  transform: translateY(10px) scaleX(0.97);
+  transition: transform 180ms var(--ease-silk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
