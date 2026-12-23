@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FeaturesBand } from "@/components/FeaturesBand";
-import { Footer } from "@/components/Footer";
-import { GuideAndFaq } from "@/components/GuideAndFaq";
-import { HeroSection } from "@/components/HeroSection";
-import { Navbar } from "@/components/Navbar";
-import { PricingConfigurator } from "@/components/PricingConfigurator";
-import { RutePintarLab } from "@/components/RutePintarLab";
-import { OrderModal, TrialModal } from "@/components/TrialAndOrderModals";
+import { FeaturesBand } from "@/components/landing/FeaturesBand";
+import { GuideAndFaq } from "@/components/landing/GuideAndFaq";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { PricingConfigurator } from "@/components/landing/PricingConfigurator";
+import { RutePintarLab } from "@/components/landing/RutePintarLab";
+import { OrderModal, TrialModal } from "@/components/landing/TrialAndOrderModals";
+import { Footer } from "@/components/shared/Footer";
+import { Navbar } from "@/components/shared/Navbar";
 import type { PlanOption } from "@/lib/api";
 
 export default function HomePage() {

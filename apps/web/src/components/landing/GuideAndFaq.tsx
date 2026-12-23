@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
-import { WaveText } from "./MotionPrimitives";
+import { WaveText } from "@/components/shared/MotionPrimitives";
 
 interface PlatformGuide {
   id: "android" | "ios" | "desktop";

@@ -7,8 +7,8 @@ import "@fontsource/plus-jakarta-sans/800.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
-import { ClientMotionProvider } from "@/components/ClientMotionProvider";
-import { WorldSkyCanvas } from "@/components/WorldSkyCanvas";
+import { ClientMotionProvider } from "@/components/shared/ClientMotionProvider";
+import { WorldSkyCanvas } from "@/components/sky/WorldSkyCanvas";
 import "./globals.css";
 
 export const metadata: Metadata = {

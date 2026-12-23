@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, Search, ShieldCheck } from "lucide-react";
-import { WaveText } from "./MotionPrimitives";
+import { WaveText } from "@/components/shared/MotionPrimitives";
 import {
   fetchNodesStatus,
   inspectRouteTarget,

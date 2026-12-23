@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, RefreshCw } from "lucide-react";
-import { WaveText } from "./MotionPrimitives";
+import { WaveText } from "@/components/shared/MotionPrimitives";
 import {
   fetchPlans,
   formatIdr,

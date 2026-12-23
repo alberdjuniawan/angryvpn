@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { EyeOff, Route, ShieldBan } from "lucide-react";
-import { WaveText } from "./MotionPrimitives";
+import { WaveText } from "@/components/shared/MotionPrimitives";
 
 interface RuleSpec {
   id: string;

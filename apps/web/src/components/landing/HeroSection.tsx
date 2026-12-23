@@ -2,8 +2,8 @@
 
 import { motion } from "motion/react";
 import { ShieldCheck } from "lucide-react";
-import { GuardianHeroEmblem } from "./GuardianLogo";
-import { MaskedLine, ORGANIC_EASE, WaveText } from "./MotionPrimitives";
+import { GuardianHeroEmblem } from "@/components/shared/GuardianLogo";
+import { MaskedLine, ORGANIC_EASE, WaveText } from "@/components/shared/MotionPrimitives";
 
 export function HeroSection({ onOpenTrial }: { onOpenTrial: () => void }) {
   return (
