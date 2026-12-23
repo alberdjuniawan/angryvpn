@@ -1,11 +1,9 @@
 import net from "node:net";
 import type { PrismaClient } from "@prisma/client";
+import { CACHE_KEYS } from "../config/cacheKeys";
 import { env } from "../config/env";
+import type { MarzbanGatewayPort, MarzbanSystemStats } from "../integrations/marzban.client";
 import type { CacheService } from "../lib/redis";
-import type { MarzbanGatewayPort, MarzbanSystemStats } from "./marzban";
-import { NODES_CACHE_KEY } from "../routes/public";
-
-export const CONFIG_CACHE_KEY = "angryvpn:platform:config:v1";
 
 export type TcpProbeFn = (
   host: string,
@@ -68,7 +66,7 @@ export async function getPlatformConfig(prisma: PrismaClient, cache?: CacheServi
       probeIntervalSec: number;
       maintenanceMode: boolean;
       announcementText: string;
-    }>(CONFIG_CACHE_KEY);
+    }>(CACHE_KEYS.platformConfig);
     if (cached) return cached;
   }
 
@@ -89,7 +87,7 @@ export async function getPlatformConfig(prisma: PrismaClient, cache?: CacheServi
   };
 
   if (cache) {
-    await cache.setJson(CONFIG_CACHE_KEY, resolved, 60);
+    await cache.setJson(CACHE_KEYS.platformConfig, resolved, 60);
   }
   return resolved;
 }
@@ -257,7 +255,7 @@ export async function runAutomationCycle(deps: {
     },
   });
 
-  await cache.del(NODES_CACHE_KEY, CONFIG_CACHE_KEY);
+  await cache.del(CACHE_KEYS.nodesStatus, CACHE_KEYS.platformConfig);
   await recordAudit(prisma, {
     actor,
     action: "AUTOMATION_SYNC",

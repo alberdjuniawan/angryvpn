@@ -5,16 +5,16 @@ import express from "express";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env";
+import { prisma as defaultPrisma } from "./db/prisma";
 import { buildOpenApiSpec } from "./docs/openapi";
-import { prisma as defaultPrisma } from "./lib/prisma";
+import { MarzbanGateway, type MarzbanGatewayPort } from "./integrations/marzban.client";
 import { type CacheService, createCacheStore } from "./lib/redis";
 import { errorHandler } from "./middleware/errorHandler";
-import { createAdminRouter } from "./routes/admin";
-import { createAuthRouter } from "./routes/auth";
-import { createPortalRouter } from "./routes/portal";
-import { createPublicRouter } from "./routes/public";
-import { MarzbanGateway, type MarzbanGatewayPort } from "./services/marzban";
-import { RutePintarEngine } from "./services/rutePintar";
+import { createAdminRouter } from "./modules/admin/admin.routes";
+import { createAuthRouter } from "./modules/auth/auth.routes";
+import { createPortalRouter } from "./modules/portal/portal.routes";
+import { createPublicRouter } from "./modules/public/public.routes";
+import { RutePintarEngine } from "./modules/public/rutePintar.service";
 
 export interface AppDependencies {
   prisma?: PrismaClient;

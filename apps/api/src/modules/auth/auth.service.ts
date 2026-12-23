@@ -1,14 +1,14 @@
 import type { CustomerAccount, PrismaClient } from "@prisma/client";
 import type { CookieOptions, Response } from "express";
-import { env } from "../config/env";
-import { unauthorized } from "../lib/errors";
+import { env } from "../../config/env";
+import { unauthorized } from "../../lib/errors";
 import {
   createAccessToken,
   createRefreshToken,
   sha256Hex,
   type UserRole,
   verifyRefreshToken,
-} from "../lib/security";
+} from "../../lib/security";
 
 export const REFRESH_COOKIE_NAME = "angryvpn_refresh_token";
 

@@ -1,7 +1,7 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
-import { runAutomationCycle } from "./services/automation";
-import { seedDefaultData } from "./services/seed";
+import { seedDefaultData } from "./db/seed";
+import { runAutomationCycle } from "./jobs/automation.job";
 
 async function bootstrap() {
   const { app, prisma, cache, marzban } = createApp();

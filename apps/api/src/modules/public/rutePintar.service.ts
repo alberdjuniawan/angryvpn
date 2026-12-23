@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import net from "node:net";
 import yaml from "js-yaml";
-import { env } from "../config/env";
+import { env } from "../../config/env";
 
 export type RouteDecision = "DIRECT" | "TUNNEL" | "BLACKHOLE";
 

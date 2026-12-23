@@ -1,4 +1,4 @@
-import { badRequest } from "./lib/errors";
+import { badRequest } from "../lib/errors";
 
 export type TierCode = "basic" | "reguler";
 export type DurationMonths = 1 | 3 | 6 | 12;

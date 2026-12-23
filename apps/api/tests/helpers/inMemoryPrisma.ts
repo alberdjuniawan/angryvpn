@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
+import { seedDefaultData } from "../../src/db/seed";
 import type {
   MarzbanGatewayPort,
   MarzbanSystemStats,
   MarzbanUserResult,
-} from "../../src/services/marzban";
-import { seedDefaultData } from "../../src/services/seed";
+} from "../../src/integrations/marzban.client";
 
 export class StubMarzbanGateway implements MarzbanGatewayPort {
   readonly users = new Map<string, MarzbanUserResult>();
